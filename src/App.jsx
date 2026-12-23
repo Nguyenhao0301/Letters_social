@@ -8,12 +8,24 @@ import { initialPosts } from "./data/posts";
 function App() {
   const [posts, setPosts] = useState(initialPosts);
   const [showFeed, setShowFeed] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [selectedTopic, setSelectedTopic] = useState("Tất cả");
+  const [likedOnly, setLikedOnly] = useState(false);
+
+  const filteredPosts = posts.filter(
+    (post) =>
+      (selectedTopic === "Tất cả" || post.topic === selectedTopic) &&
+      (!likedOnly || post.liked)
+  );
 
   console.log("Render App");
 
+  useEffect(() => {
+    document.title = `Letters Social - ${posts.length} bài viết`;
+  }, [posts.length]);
+
   function handleAddPost(newPostData) {
-    const now = new Date();
-    const formattedTime = now.toLocaleTimeString("vi-VN", {
+    const formattedTime = new Date().toLocaleTimeString("vi-VN", {
       hour: "2-digit",
       minute: "2-digit",
     });
@@ -25,6 +37,7 @@ function App() {
       time: formattedTime,
       content: newPostData.content,
       likes: 0,
+      liked: false,
     };
 
     // Thêm bài viết mới lên đầu danh sách theo nguyên tắc bất biến
@@ -32,28 +45,56 @@ function App() {
   }
 
   function handleLike(id) {
-    setPosts((prev) =>
-      prev.map((post) =>
-        post.id === id ? { ...post, likes: post.likes + 1 } : post
+    setPosts((current) =>
+      current.map((post) =>
+        post.id === id
+          ? {
+              ...post,
+              liked: !post.liked,
+              likes: post.likes + (post.liked ? -1 : 1),
+            }
+          : post
       )
     );
   }
-
-  useEffect(() => {
-    document.title = `Letters Social - ${posts.length} bài viết`;
-  }, [posts.length]);
 
   return (
     <>
       <Header />
       <main className="page">
-        <CreatePostForm onAddPost={handleAddPost} />
+        <button type="button" onClick={() => setShowForm((v) => !v)}>
+          {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
+        </button>
+        {showForm && <CreatePostForm onAddPost={handleAddPost} />}
 
-        <button onClick={() => setShowFeed((prev) => !prev)}>
+        <div className="filters">
+          <label htmlFor="topic-filter">Chủ đề: </label>
+          <select
+            id="topic-filter"
+            value={selectedTopic}
+            onChange={(e) => setSelectedTopic(e.target.value)}
+          >
+            <option>Tất cả</option>
+            <option>Học tập</option>
+            <option>Công nghệ</option>
+            <option>Chia sẻ</option>
+          </select>
+
+          <label>
+            <input
+              type="checkbox"
+              checked={likedOnly}
+              onChange={(e) => setLikedOnly(e.target.checked)}
+            />
+            Chỉ xem bài đã thích
+          </label>
+        </div>
+
+        <button type="button" onClick={() => setShowFeed((prev) => !prev)}>
           {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
         </button>
 
-        {showFeed && <NewsFeed posts={posts} onLike={handleLike} />}
+        {showFeed && <NewsFeed posts={filteredPosts} onLike={handleLike} />}
       </main>
       <Footer />
     </>

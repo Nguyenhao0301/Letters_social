@@ -90,10 +90,9 @@ function CreatePostForm({ onAddPost }) {
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
           >
-            <option value="React">React</option>
-            <option value="JavaScript">JavaScript</option>
-            <option value="UI/UX">UI/UX</option>
-            <option value="Chia sẻ học tập">Chia sẻ học tập</option>
+            <option value="Học tập">Học tập</option>
+            <option value="Công nghệ">Công nghệ</option>
+            <option value="Chia sẻ">Chia sẻ</option>
           </select>
         </div>
 
