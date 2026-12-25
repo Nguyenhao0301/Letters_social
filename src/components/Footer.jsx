@@ -19,22 +19,24 @@ function Footer() {
 
   return (
     <footer className="footer">
-      <p>© 2026 | Letters Social Mini</p>
-      <form onSubmit={handleFeedbackSubmit} style={{ marginTop: "10px" }}>
+      <h3>Gửi một lá thư góp ý</h3>
+      <p>Bạn muốn lớp mình có thêm điều gì?</p>
+
+      <form onSubmit={handleFeedbackSubmit}>
         <input
           ref={feedbackRef}
           type="text"
+          aria-label="Nội dung góp ý"
           placeholder="Góp ý nhanh cho lớp học..."
-          style={{
-            padding: "8px 10px",
-            borderRadius: "6px",
-            border: "1px solid #94a3b8",
-            marginRight: "8px",
-          }}
         />
         <button type="submit">Gửi góp ý</button>
       </form>
-      {notice && <p style={{ fontSize: "13px", marginTop: "8px" }}>{notice}</p>}
+      {notice && <p role="status">{notice}</p>}
+
+      <button type="button" className="to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+        ↑ Lên đầu trang
+      </button>
+      <small>© {new Date().getFullYear()} | Letters Social Mini</small>
     </footer>
   );
 }

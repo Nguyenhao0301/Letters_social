@@ -1,187 +1,508 @@
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Lobster&display=swap");
+
+:root {
+  --ink: #1b2a4a;
+  --blue: #2450b2;
+  --red: #d9453d;
+  --paper: #fffdf8;
+  --line: #e4dccb;
+  --muted: #6b7280;
+  --stripes: repeating-linear-gradient(-45deg, var(--red) 0 14px, #fff 14px 24px, var(--blue) 24px 38px, #fff 38px 48px);
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: #f1f5f9;
-  color: #1e293b;
-  font-family: Arial, sans-serif;
+  background: #e9eef8 radial-gradient(#c9d4ea 1px, transparent 1px) 0 0 / 22px 22px;
+  color: var(--ink);
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
 }
 
+/* Đầu trang */
 .header {
-  background: #2563eb;
+  position: relative;
+  background: linear-gradient(135deg, #172b63, #2450b2 60%, #3f7ae0);
   color: white;
   text-align: center;
-  padding: 22px;
+  padding: 44px 16px 52px;
+}
+
+.header::after,
+.footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9px;
+  background: var(--stripes);
+}
+
+.header::after {
+  bottom: 0;
 }
 
 .header h1 {
   margin: 0 0 8px;
+  font: 400 clamp(34px, 6vw, 54px) "Lobster", cursive;
+  text-shadow: 0 4px 12px #0005;
 }
 
 .header p {
   margin: 0;
+  opacity: 0.85;
 }
 
 .page {
-  max-width: 760px;
-  margin: 25px auto;
+  max-width: 720px;
+  margin: 28px auto;
   padding: 0 16px;
   min-height: 65vh;
 }
 
-.feed {
-  margin-top: 18px;
+/* Nút */
+button {
+  background: var(--blue);
+  color: white;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font: 500 14px "Be Vietnam Pro", Arial, sans-serif;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px #1b2a4a2e;
+  filter: brightness(1.05);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+button.secondary,
+button.like {
+  background: white;
+  color: var(--ink);
+  border: 1px solid #cfd8ea;
+}
+
+button.liked {
+  background: #ffe9e7;
+  color: #b42318;
+  border-color: #f6b8b3;
+}
+
+button.danger {
+  background: var(--red);
+}
+
+input,
+select,
+textarea {
+  font: 400 14px "Be Vietnam Pro", Arial, sans-serif;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #cfd8ea;
+  border-radius: 12px;
+  padding: 11px 14px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px #2450b226;
+}
+
+button:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--red);
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+  margin-right: 6px;
+}
+
+/* Thanh công cụ và bộ lọc */
+.actions,
+.filters,
+.author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.filters {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  margin: 18px 0 10px;
+  box-shadow: 0 10px 26px #1b2a4a14;
+}
+
+.filters input[type="search"] {
+  flex: 1 1 100%;
+}
+
+.filters label {
+  font-size: 14px;
+}
+
+.counter {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}
+
+/* Bài viết */
+.feed h2 {
+  font: 400 30px "Lobster", cursive;
+  margin: 8px 0 16px;
+  color: var(--blue);
 }
 
 .post-card {
-  background: white;
-  border-radius: 12px;
-  padding: 18px;
-  margin: 14px 0;
-  box-shadow: 0 2px 8px #0001;
+  position: relative;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px 22px 20px;
+  margin: 18px 0;
+  box-shadow: 0 8px 22px #1b2a4a14;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.post-meta,
-.post-actions {
+.post-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: var(--stripes);
+}
+
+.post-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 34px #1b2a4a24;
+}
+
+.post-card p {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.post-meta {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
 }
 
-.post-meta span {
-  color: #64748b;
-  font-size: 13px;
+.post-meta>span {
+  color: var(--muted);
+  font-size: 12px;
 }
 
-button {
-  background: #2563eb;
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
   color: white;
-  border: 0;
-  border-radius: 8px;
-  padding: 10px 15px;
-  cursor: pointer;
+  font-weight: 700;
+  font-size: 17px;
+  background: linear-gradient(135deg, #3f7ae0, #172b63);
 }
 
-button:hover {
-  background: #1d4ed8;
+.post-card:nth-of-type(3n+2) .avatar {
+  background: linear-gradient(135deg, #f0776c, #b42318);
 }
 
-.footer {
-  text-align: center;
-  padding: 20px;
-  background: #e2e8f0;
+.post-card:nth-of-type(3n) .avatar {
+  background: linear-gradient(135deg, #2bb3a3, #0f6b61);
 }
 
-/* Form tạo bài viết - Buổi 6 */
+.topic-badge {
+  background: #e3ebfb;
+  color: var(--blue);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px dashed var(--line);
+  padding-top: 14px;
+}
+
+.post-actions> :last-child {
+  margin-left: auto;
+}
+
+.post-card button.link {
+  background: none;
+  color: var(--blue);
+  padding: 0;
+  margin-left: 8px;
+  box-shadow: none;
+}
+
+/* Bình luận */
+.comments {
+  margin-top: 14px;
+}
+
+.comments p {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.comments .comment {
+  background: #eef2fb;
+  border-radius: 4px 16px 16px 16px;
+  padding: 9px 14px;
+}
+
+.comments form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.comments input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 999px;
+}
+
+/* Form đăng bài */
 .post-form-card {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
-  margin: 14px 0 18px;
-  box-shadow: 0 2px 8px #0001;
+  background: var(--paper);
+  border: 2px dashed #b9c7e6;
+  border-radius: 18px;
+  padding: 22px;
+  margin: 16px 0;
 }
 
 .post-form-card h2 {
-  margin: 0 0 14px;
-  font-size: 18px;
+  margin: 0 0 16px;
+  font: 400 24px "Lobster", cursive;
+  color: var(--blue);
 }
 
-.post-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
+.post-form,
 .form-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
+.post-form {
+  gap: 14px;
+}
+
 .form-group label {
-  font-weight: bold;
-  font-size: 14px;
+  font-weight: 700;
+  font-size: 13px;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 14px;
-}
-
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
-  outline: none;
-  border-color: #2563eb;
 }
 
 .error-text {
-  color: #dc2626;
+  color: var(--red);
   font-size: 13px;
 }
 
-.topic-badge {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 8px;
-  background: #dbeafe;
-  color: #1d4ed8;
+.empty-feed {
+  padding: 36px 22px;
+  text-align: center;
+  border: 2px dashed #b9c7e6;
+  border-radius: 18px;
+  background: var(--paper);
+}
+
+/* Chân trang */
+.footer {
+  position: relative;
+  text-align: center;
+  padding: 36px 16px 30px;
+  background: #172b63;
+  color: #dbe4fb;
+}
+
+.footer::before {
+  top: 0;
+}
+
+.footer input {
+  margin: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* ===== Tab bài viết ===== */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 6px;
+  background: white;
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: bold;
 }
 
-/* Buổi 7 */
-.filters {
+.tabs button {
+  flex: 1;
+  background: transparent;
+  color: #1b2a4a;
+}
+
+.tabs button.active {
+  background: #2450b2;
+  color: white;
+}
+
+/* ===== Header, footer, chế độ tối ===== */
+.header {
+  padding: 40px 16px 56px;
+}
+
+.logo {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  background: #fff2;
+  border: 2px solid #fff6;
+}
+
+.today {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: #fff2;
+  font-size: 13px;
+}
+
+button.theme-toggle {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #fff2;
+  border: 1px solid #fff5;
+}
+
+.footer h3 {
+  margin: 0;
+  font: 400 28px "Lobster", cursive;
+  color: white;
+}
+
+.footer form {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
+}
+
+.footer input {
+  width: min(100%, 340px);
+  margin: 0;
+  border-radius: 999px;
+}
+
+.footer button {
+  background: #d9453d;
+}
+
+.footer button.to-top {
+  display: block;
+  margin: 24px auto 14px;
+  background: transparent;
+  border: 1px solid #fff5;
+}
+
+.footer small {
+  opacity: 0.7;
+}
+
+.edit-box {
   margin: 14px 0;
 }
 
-#topic-filter {
-  padding: 8px;
-  border-radius: 6px;
-  margin-right: 8px;
+.edit-box textarea {
+  width: 100%;
+  margin-bottom: 8px;
 }
 
-.empty-feed {
-  padding: 22px;
-  border-radius: 10px;
-  background: #eef7ff;
-  color: #15527b;
+body.dark {
+  background: #0f172a;
+  color: #e2e8f0;
+  --blue: #4f7fe8;
+  --muted: #94a3b8;
+  --line: #334155;
 }
 
-.post-card button {
-  margin: 6px 8px 6px 0;
-  cursor: pointer;
+body.dark :is(.post-card, .filters, .tabs, .post-form-card, .empty-feed) {
+  background: #1e293b;
 }
 
-.post-card button {
-  margin: 6px 8px 6px 0;
+body.dark :is(input, select, textarea, .comment) {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #334155;
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 14px 0;
+body.dark :is(button.secondary, button.like),
+body.dark .tabs button:not(.active) {
+  color: #e2e8f0;
 }
 
-.empty-feed {
-  padding: 22px;
-  border-radius: 10px;
-  background: #eef7ff;
-  color: #15527b;
+body.dark :is(button.secondary, button.like) {
+  background: #334155;
+  border-color: #475569;
+}
+
+body.dark button.liked {
+  background: #4c1d24;
+  color: #fda4af;
+}
+
+body.dark :is(.feed h2, .post-form-card h2) {
+  color: #93b4ff;
 }
