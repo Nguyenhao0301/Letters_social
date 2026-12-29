@@ -506,3 +506,37 @@ body.dark button.liked {
 body.dark :is(.feed h2, .post-form-card h2) {
   color: #93b4ff;
 }
+
+.map-panel {
+  background: var(--paper);
+  padding: 18px;
+  border-radius: 18px;
+  margin: 18px 0;
+}
+
+.map-container {
+  width: 100%;
+  height: 360px;
+  border-radius: 10px;
+}
+
+.map-container button {
+  border-radius: 4px;
+  transform: none;
+  box-shadow: none;
+}
+
+.map-container .mapboxgl-ctrl-geocoder--input {
+  border: 0;
+  border-radius: 4px;
+}
+
+body.dark .map-panel {
+  background: #1e293b;
+}
+
+@media (max-width: 600px) {
+  .map-container {
+    height: 280px;
+  }
+}

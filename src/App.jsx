@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Header from "./components/Header";
 import CreatePostForm from "./components/CreatePostForm";
 import NewsFeed from "./components/NewsFeed";
+import MapView from "./components/MapView";
 import Footer from "./components/Footer";
 import { initialPosts } from "./data/posts";
 import { getPosts, sendPost } from "./services/postService";
@@ -29,6 +30,8 @@ function App() {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
+  const [showMap, setShowMap] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState(null);
 
   const query = keyword.trim().toLowerCase();
   const filteredPosts = posts.filter(
@@ -147,7 +150,21 @@ function App() {
           <button type="button" className="secondary" onClick={() => setShowFeed((v) => !v)}>
             {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
           </button>
+          <button type="button" className="secondary" onClick={() => setShowMap((v) => !v)}>
+            {showMap ? "Ẩn bản đồ" : "Hiện bản đồ"}
+          </button>
         </div>
+        {showMap && (
+          <section className="map-panel">
+            <h2>Bản đồ cộng đồng</h2>
+            <MapView onLocationChange={setSelectedLocation} />
+            <p>
+              {selectedLocation
+                ? `Đã chọn: ${selectedLocation.lat.toFixed(5)}, ${selectedLocation.lng.toFixed(5)}`
+                : "Nhấn vào bản đồ để chọn vị trí."}
+            </p>
+          </section>
+        )}  
         {showForm && <CreatePostForm onAddPost={handleAddPost} sending={sending} />}
         {sending && <p role="status">Đang gửi bài viết...</p>}
         {sendError && <p role="alert">{sendError}</p>}
