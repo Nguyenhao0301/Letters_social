@@ -1,10 +1,12 @@
 import PostCard from "./PostCard";
 
-function NewsFeed({ posts, isFiltering, isMineView, onLike, onDelete, onComment, onEdit }) {
+function NewsFeed({ posts, isFiltering, isMineView, onLike, onDelete, onComment, onEdit, isSavedView, onSave, onDeleteComment, onReact, onTag }) {
   if (posts.length === 0) {
     return (
       <p className="empty-feed">
-        {isMineView && !isFiltering
+        {isSavedView && !isFiltering
+          ? "Bạn chưa lưu bài nào. Bấm “Lưu bài” ở bài bạn muốn đọc lại."
+          : isMineView && !isFiltering
           ? "Bạn chưa đăng bài nào. Bấm “Tạo bài viết” để bắt đầu!"
           : isFiltering
           ? "Không có bài viết phù hợp. Hãy thử xóa bộ lọc."
@@ -17,7 +19,7 @@ function NewsFeed({ posts, isFiltering, isMineView, onLike, onDelete, onComment,
     <section className="feed">
       <h2>Bảng tin</h2>
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} onLike={onLike} onDelete={onDelete} onComment={onComment} onEdit={onEdit} />
+        <PostCard key={post.id} post={post} onLike={onLike} onDelete={onDelete} onComment={onComment} onEdit={onEdit} onSave={onSave} onDeleteComment={onDeleteComment} onReact={onReact} onTag={onTag} />
       ))}
     </section>
   );

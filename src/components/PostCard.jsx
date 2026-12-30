@@ -1,6 +1,10 @@
 import { useState } from "react";
 
-function PostCard({ post, onLike, onDelete, onComment, onEdit }) {
+const REACTIONS = { "👍": "Thích", "❤️": "Yêu thích", "😂": "Haha", "😮": "Wow", "😢": "Buồn" };
+
+function PostCard({ post, onLike, onDelete, onComment, onEdit, onSave, onDeleteComment, onReact, onTag }) {
+  const [picking, setPicking] = useState(false);
+  const [copied, setCopied] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [showComments, setShowComments] = useState(false);
@@ -15,6 +19,16 @@ function PostCard({ post, onLike, onDelete, onComment, onEdit }) {
   }
   const isLongPost = post.content.length > 120;
   const initial = post.author.trim().split(" ").pop().charAt(0).toUpperCase();
+
+  async function copyPost() {
+    try {
+      await navigator.clipboard.writeText(`${post.author}: ${post.content}`);
+      setCopied("✅ Đã chép");
+    } catch {
+      setCopied("Không chép được");
+    }
+    setTimeout(() => setCopied(""), 2000);
+  }
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -42,7 +56,11 @@ function PostCard({ post, onLike, onDelete, onComment, onEdit }) {
         </div>
       ) : (
       <p>
-        {expanded || !isLongPost ? post.content : post.content.slice(0, 120) + "..."}
+        {(expanded || !isLongPost ? post.content : post.content.slice(0, 120) + "...")
+          .split(/(#[\p{L}\p{N}_]+)/u)
+          .map((part, i) =>
+            i % 2 ? <button type="button" className="link" key={i} onClick={() => onTag(part)}>{part}</button> : part
+          )}
         {isLongPost && (
           <button type="button" className="link" onClick={() => setExpanded((v) => !v)}>
             {expanded ? "Thu gọn" : "Xem thêm"}
@@ -51,17 +69,51 @@ function PostCard({ post, onLike, onDelete, onComment, onEdit }) {
       </p>
       )}
 
+      {post.image && <img className="post-image" src={post.image} alt={`Ảnh của ${post.author}`} />}
+
+      {post.location && (
+        <a
+          className="place"
+          href={`https://www.google.com/maps?q=${post.location.lat},${post.location.lng}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          📍 Xem vị trí đính kèm
+        </a>
+      )}
+
       <div className="post-actions">
         <button
           type="button"
           className={post.liked ? "like liked" : "like"}
           onClick={() => onLike(post.id)}
         >
-          {post.liked ? "❤️ Đã thích" : "♡ Thích"} ({post.likes})
+          {post.liked ? `${post.reaction || "❤️"} ${REACTIONS[post.reaction || "❤️"]}` : "♡ Thích"} ({post.likes})
         </button>
+        <button type="button" className="secondary" aria-label="Chọn cảm xúc" aria-expanded={picking} onClick={() => setPicking((v) => !v)}>
+          🙂
+        </button>
+        {picking && (
+          <span className="reactions">
+            {Object.entries(REACTIONS).map(([icon, name]) => (
+              <button type="button" className="secondary" key={icon} title={name} aria-label={name}
+                onClick={() => { onReact(post.id, icon); setPicking(false); }}>
+                {icon}
+              </button>
+            ))}
+          </span>
+        )}
 
         <button type="button" className="secondary" onClick={() => setShowComments((v) => !v)}>
           💬 Bình luận ({comments.length})
+        </button>
+
+        <button type="button" className="secondary" aria-pressed={!!post.saved} onClick={() => onSave(post.id)}>
+          {post.saved ? "🔖 Đã lưu" : "Lưu bài"}
+        </button>
+
+        <button type="button" className="secondary" onClick={copyPost}>
+          {copied || "Sao chép"}
         </button>
 
         {post.mine && (
@@ -90,7 +142,10 @@ function PostCard({ post, onLike, onDelete, onComment, onEdit }) {
         <div className="comments">
           {comments.length === 0 && <p>Chưa có bình luận nào.</p>}
           {comments.map((comment) => (
-            <p key={comment.id} className="comment">{comment.text}</p>
+            <p key={comment.id} className="comment">
+              {comment.text}
+              <button type="button" className="link" aria-label="Xóa bình luận" onClick={() => onDeleteComment(post.id, comment.id)}>✕</button>
+            </p>
           ))}
           <form onSubmit={handleSubmit}>
             <input

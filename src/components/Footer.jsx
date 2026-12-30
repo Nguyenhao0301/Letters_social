@@ -19,26 +19,25 @@ function Footer({ children }) {
 
   return (
     <footer className="footer">
-      <h3>Nguyễn Phạm Phúc Hảo</h3>
-      <h3>Gửi một lá thư góp ý</h3>
-      <p>Bạn muốn lớp mình có thêm điều gì?</p>
+      <div className="footer-grid">
+        <div className="footer-col">
+          <h3>Gửi một lá thư góp ý</h3>
+          <p>Bạn muốn lớp mình có thêm điều gì?</p>
+          <form onSubmit={handleFeedbackSubmit}>
+            <input ref={feedbackRef} type="text" aria-label="Nội dung góp ý" placeholder="Góp ý nhanh cho lớp học..." />
+            <button type="submit">Gửi góp ý</button>
+          </form>
+          {notice && <p role="status">{notice}</p>}
+        </div>
+        <div className="footer-col">{children}</div>
+      </div>
 
-      <form onSubmit={handleFeedbackSubmit}>
-        <input
-          ref={feedbackRef}
-          type="text"
-          aria-label="Nội dung góp ý"
-          placeholder="Góp ý nhanh cho lớp học..."
-        />
-        <button type="submit">Gửi góp ý</button>
-      </form>
-      {notice && <p role="status">{notice}</p>}
-      { children }
-
-      <button type="button" className="to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-        ↑ Lên đầu trang
-      </button>
-      <small>© {new Date().getFullYear()} | Letters Social Mini</small>
+      <div className="footer-bottom">
+        <small>© {new Date().getFullYear()} | Letters Social Mini · Nguyễn Phạm Phúc Hảo</small>
+        <button type="button" className="to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+          ↑ Lên đầu trang
+        </button>
+      </div>
     </footer>
   );
 }

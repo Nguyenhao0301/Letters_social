@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Header from "./components/Header";
 import CreatePostForm from "./components/CreatePostForm";
 import NewsFeed from "./components/NewsFeed";
+import { LeftNav, RightPanel } from "./components/Sidebars";
 import MapView from "./components/MapView";
 import Footer from "./components/Footer";
 import { initialPosts } from "./data/posts";
@@ -32,11 +33,26 @@ function App() {
   const [sendError, setSendError] = useState("");
   const [showMap, setShowMap] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState(null);
+  const [limit, setLimit] = useState(5);
+  const [reloading, setReloading] = useState(false);
+  const [nav, setNav] = useState("feed");
+  const [pageSize, setPageSize] = useState(5);
+  const [notes, setNotes] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("letters-social-notes")) || [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem("letters-social-notes", JSON.stringify(notes));
+  }, [notes]);
 
   const query = keyword.trim().toLowerCase();
   const filteredPosts = posts.filter(
     (post) =>
-      (view === "all" || post.mine) &&
+      (view === "all" || (view === "mine" ? post.mine : post.saved)) &&
       (selectedTopic === "Tất cả" || post.topic === selectedTopic) &&
       (!likedOnly || post.liked) &&
       `${post.author} ${post.content}`.toLowerCase().includes(query)
@@ -44,7 +60,11 @@ function App() {
   const visiblePosts =
     sortBy === "likes"
       ? [...filteredPosts].sort((a, b) => b.likes - a.likes)
+      : sortBy === "comments"
+      ? [...filteredPosts].sort((a, b) => (b.comments?.length || 0) - (a.comments?.length || 0))
       : filteredPosts;
+  const totalLikes = posts.reduce((sum, p) => sum + p.likes, 0);
+  const totalComments = posts.reduce((sum, p) => sum + (p.comments?.length || 0), 0);
   const isFiltering = selectedTopic !== "Tất cả" || likedOnly || query !== "";
 
   useEffect(() => {
@@ -100,8 +120,12 @@ function App() {
       likes: 0,
       liked: false,
       mine: true,
+      location: data.location,
+      image: data.image,
     };
     setPosts((prev) => [newPost, ...prev]);
+    notify("Bạn đã đăng một bài viết mới.");
+    selectNav("feed");
     clearFilters();
     return true;
   } catch (err) {
@@ -111,6 +135,32 @@ function App() {
     setSending(false);
   }
 }
+
+  function notify(text) {
+    const time = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+    setNotes((list) => [{ id: Date.now(), text, time, read: false }, ...list].slice(0, 20));
+  }
+
+  function selectNav(id) {
+    setNav(id);
+    if (id === "notifications") {
+      setNotes((list) => list.map((n) => ({ ...n, read: true })));
+      return;
+    }
+    if (id === "settings") return;
+    clearFilters();
+    setShowFeed(true);
+    setLimit(pageSize);
+    setView(id === "saved" ? "saved" : id === "profile" ? "mine" : "all");
+    setSortBy(id === "explore" ? "likes" : "default");
+  }
+
+  function resetData() {
+    if (!window.confirm("Xóa bài đã đăng, bình luận và khôi phục dữ liệu mẫu?")) return;
+    setPosts(initialPosts);
+    setNotes([]);
+    selectNav("feed");
+  }
 
   function handleLike(id) {
     setPosts((current) =>
@@ -128,6 +178,7 @@ function App() {
 
   function handleAddComment(id, text) {
     const comment = { id: Date.now(), text };
+    notify(`Có bình luận mới: “${text.slice(0, 40)}”`);
     setPosts((current) =>
       current.map((post) =>
         post.id === id ? { ...post, comments: [...(post.comments || []), comment] } : post
@@ -139,9 +190,57 @@ function App() {
     setPosts((current) => current.map((post) => (post.id === id ? { ...post, content } : post)));
   }
 
+  function handleReact(id, reaction) {
+    setPosts((current) =>
+      current.map((post) =>
+        post.id === id ? { ...post, reaction, liked: true, likes: post.likes + (post.liked ? 0 : 1) } : post
+      )
+    );
+  }
+
+  function searchTag(tag) {
+    clearFilters();
+    setView("all");
+    setKeyword(tag);
+  }
+
+  async function reloadPosts() {
+    setReloading(true);
+    setError("");
+    try {
+      const apiPosts = await getPosts();
+      setPosts((current) => {
+        const ids = new Set(current.map((post) => post.id));
+        return [...current, ...apiPosts.filter((post) => !ids.has(post.id))];
+      });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setReloading(false);
+    }
+  }
+
+  function handleSave(id) {
+    setPosts((current) => current.map((post) => (post.id === id ? { ...post, saved: !post.saved } : post)));
+  }
+
+  function handleDeleteComment(postId, commentId) {
+    setPosts((current) =>
+      current.map((post) =>
+        post.id === postId ? { ...post, comments: post.comments.filter((c) => c.id !== commentId) } : post
+      )
+    );
+  }
+
   return (
     <>
       <Header />
+      <div className="layout">
+      <LeftNav
+        active={nav}
+        badges={{ saved: posts.filter((p) => p.saved).length, notifications: notes.filter((n) => !n.read).length }}
+        onSelect={selectNav}
+      />
       <main className="page">
         <div className="actions">
           <button type="button" onClick={() => setShowForm((v) => !v)}>
@@ -150,22 +249,44 @@ function App() {
           <button type="button" className="secondary" onClick={() => setShowFeed((v) => !v)}>
             {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
           </button>
+          <button type="button" className="secondary" onClick={reloadPosts} disabled={reloading || loading}>
+            {reloading ? "Đang tải..." : "🔄 Tải lại"}
+          </button>
         </div>
 
-        {showForm && <CreatePostForm onAddPost={handleAddPost} sending={sending} />}
+        {showForm && <CreatePostForm onAddPost={handleAddPost} sending={sending} location={selectedLocation} />}
         {sending && <p role="status">Đang gửi bài viết...</p>}
         {sendError && <p role="alert">{sendError}</p>}
         {loading && <p role="status">Đang tải bài viết từ API...</p>}
         {error && <p role="alert">{error}. Đang dùng dữ liệu có sẵn.</p>}
 
-        <div className="tabs">
-          <button type="button" className={view === "all" ? "active" : ""} onClick={() => setView("all")}>
-            Tất cả bài viết ({posts.length})
-          </button>
-          <button type="button" className={view === "mine" ? "active" : ""} onClick={() => setView("mine")}>
-            Bài của tôi ({posts.filter((post) => post.mine).length})
-          </button>
+        <div className="stats">
+          <span><strong>{posts.length}</strong> bài viết</span>
+          <span><strong>{totalLikes}</strong> lượt thích</span>
+          <span><strong>{totalComments}</strong> bình luận</span>
         </div>
+
+        {nav === "notifications" && (
+          <section className="panel">
+            <h2>Thông báo</h2>
+            {notes.length === 0 && <p>Chưa có thông báo nào.</p>}
+            {notes.map((n) => <p key={n.id}>{n.time} · {n.text}</p>)}
+          </section>
+        )}
+        {nav === "settings" && (
+          <section className="panel">
+            <h2>Cài đặt</h2>
+            <label>
+              Số bài mỗi lần hiển thị{" "}
+              <select value={pageSize} onChange={(e) => { setPageSize(+e.target.value); setLimit(+e.target.value); }}>
+                <option value={5}>5</option>
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+              </select>
+            </label>{" "}
+            <button type="button" className="secondary" onClick={() => setNotes([])}>Xóa thông báo</button>
+          </section>
+        )}
 
         <div className="filters">
           <input
@@ -180,10 +301,13 @@ function App() {
             <option>Học tập</option>
             <option>Công nghệ</option>
             <option>Chia sẻ</option>
+            <option>Hỏi đáp</option>
+            <option>Sự kiện</option>
           </select>
           <select aria-label="Sắp xếp" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
             <option value="default">Mặc định</option>
             <option value="likes">Nhiều lượt thích</option>
+            <option value="comments">Nhiều bình luận</option>
           </select>
           <label>
             <input type="checkbox" checked={likedOnly} onChange={(e) => setLikedOnly(e.target.checked)} />
@@ -202,16 +326,35 @@ function App() {
 
         {showFeed && (
           <NewsFeed
-            posts={visiblePosts}
+            posts={visiblePosts.slice(0, limit)}
             isFiltering={isFiltering}
             isMineView={view === "mine"}
+            isSavedView={view === "saved"}
+            onSave={handleSave}
+            onDeleteComment={handleDeleteComment}
+            onReact={handleReact}
+            onTag={searchTag}
             onLike={handleLike}
             onDelete={handleDelete}
             onEdit={handleEdit}
             onComment={handleAddComment}
           />
         )}
+        {showFeed && visiblePosts.length > limit && (
+          <button type="button" className="more" onClick={() => setLimit((n) => n + pageSize)}>
+            Xem thêm bài viết ({visiblePosts.length - limit})
+          </button>
+        )}
       </main>
+      <RightPanel
+        posts={posts}
+        topic={selectedTopic}
+        onTopic={setSelectedTopic}
+        onAuthor={searchTag}
+        onExplore={() => selectNav("explore")}
+        onReset={resetData}
+      />
+      </div>
       <Footer>
           <button type="button" onClick={() => setShowMap((v) => !v)}>
             {showMap ? "Ẩn bản đồ" : "Hiện bản đồ"}

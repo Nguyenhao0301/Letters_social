@@ -16,13 +16,20 @@ function Header() {
 
   return (
     <header className="header">
-      <button type="button" className="theme-toggle" onClick={() => setDark((v) => !v)}>
-        {dark ? "☀️ Sáng" : "🌙 Tối"}
-      </button>
-      <div className="logo">✉️</div>
-      <h1>Letters Social Mini</h1>
-      <p>Bảng tin lớp Ứng dụng Web</p>
-      <span className="today">{today}</span>
+      <div className="header-inner">
+        <div className="logo">✉️</div>
+        <div className="brand">
+          <h1>Letters Social Mini</h1>
+          <p>Bảng tin lớp Ứng dụng Web · {today}</p>
+        </div>
+        <div className="me">
+          <span className="me-avatar">H</span>
+          <span>Nguyễn Phạm Phúc Hảo</span>
+        </div>
+        <button type="button" className="theme-toggle" onClick={() => setDark((v) => !v)}>
+          {dark ? "☀️ Sáng" : "🌙 Tối"}
+        </button>
+      </div>
     </header>
   );
 }

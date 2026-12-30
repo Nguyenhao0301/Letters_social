@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const MAX_CONTENT_LENGTH = 250;
 
@@ -10,10 +10,41 @@ function sanitizeText(rawText) {
     .trim();                     // Xóa khoảng trắng dư ở đầu và cuối
 }
 
-function CreatePostForm({ onAddPost }) {
+const DRAFT_KEY = "letters-social-draft";
+
+// Thu nhỏ ảnh để lưu vừa localStorage
+async function resizeImage(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 800 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width * scale;
+  canvas.height = bitmap.height * scale;
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.7);
+}
+
+function CreatePostForm({ onAddPost, sending, location }) {
   const [author, setAuthor] = useState("");
-  const [topic, setTopic] = useState("React");
-  const [content, setContent] = useState("");
+  const [topic, setTopic] = useState("Học tập");
+  const [content, setContent] = useState(() => localStorage.getItem(DRAFT_KEY) || "");
+  const [attach, setAttach] = useState(false);
+  const [image, setImage] = useState("");
+  const fileRef = useRef(null);
+
+  async function handleImage(e) {
+    const file = e.target.files[0];
+    try {
+      setImage(file ? await resizeImage(file) : "");
+      setErrors((prev) => ({ ...prev, image: "" }));
+    } catch {
+      setImage("");
+      setErrors((prev) => ({ ...prev, image: "Không đọc được ảnh này." }));
+    }
+  }
+
+  useEffect(() => {
+    localStorage.setItem(DRAFT_KEY, content);
+  }, [content]);
   const [errors, setErrors] = useState({});
 
   function validateForm(cleanAuthor, cleanContent) {
@@ -36,7 +67,7 @@ function CreatePostForm({ onAddPost }) {
     return nextErrors;
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     // Bước 1: Khử trùng dữ liệu trước khi kiểm tra
@@ -51,15 +82,21 @@ function CreatePostForm({ onAddPost }) {
     }
 
     // Bước 3: Truyền dữ liệu hợp lệ lên component cha (App)
-    onAddPost({
+    const ok = await onAddPost({
       author: cleanAuthor,
       topic,
       content: cleanContent,
+      location: attach ? location : null,
+      image,
     });
+    if (!ok) return; // gửi lỗi thì giữ nguyên nội dung
 
     // Bước 4: Đặt lại form về trạng thái ban đầu
     setAuthor("");
-    setTopic("React");
+    setTopic("Học tập");
+    setAttach(false);
+    setImage("");
+    if (fileRef.current) fileRef.current.value = "";
     setContent("");
     setErrors({});
   }
@@ -93,6 +130,8 @@ function CreatePostForm({ onAddPost }) {
             <option value="Học tập">Học tập</option>
             <option value="Công nghệ">Công nghệ</option>
             <option value="Chia sẻ">Chia sẻ</option>
+            <option value="Hỏi đáp">Hỏi đáp</option>
+            <option value="Sự kiện">Sự kiện</option>
           </select>
         </div>
 
@@ -113,7 +152,23 @@ function CreatePostForm({ onAddPost }) {
           {errors.content && <small className="error-text">{errors.content}</small>}
         </div>
 
-        <button type="submit">Đăng bài</button>
+        <div className="form-group">
+          <label htmlFor="image">Ảnh đính kèm (không bắt buộc)</label>
+          <input id="image" type="file" accept="image/*" ref={fileRef} onChange={handleImage} />
+          {image && <img className="post-image" src={image} alt="Xem trước" />}
+          {errors.image && <small className="error-text">{errors.image}</small>}
+        </div>
+
+        {location ? (
+          <label>
+            <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
+            Đính kèm vị trí đã chọn ({location.lat.toFixed(4)}, {location.lng.toFixed(4)})
+          </label>
+        ) : (
+          <small>Muốn gắn vị trí? Hãy chọn trên bản đồ ở cuối trang.</small>
+        )}
+
+        <button type="submit" disabled={sending}>{sending ? "Đang gửi..." : "Đăng bài"}</button>
       </form>
     </section>
   );
