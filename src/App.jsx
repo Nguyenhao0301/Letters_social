@@ -150,21 +150,8 @@ function App() {
           <button type="button" className="secondary" onClick={() => setShowFeed((v) => !v)}>
             {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
           </button>
-          <button type="button" className="secondary" onClick={() => setShowMap((v) => !v)}>
-            {showMap ? "Ẩn bản đồ" : "Hiện bản đồ"}
-          </button>
         </div>
-        {showMap && (
-          <section className="map-panel">
-            <h2>Bản đồ cộng đồng</h2>
-            <MapView onLocationChange={setSelectedLocation} />
-            <p>
-              {selectedLocation
-                ? `Đã chọn: ${selectedLocation.lat.toFixed(5)}, ${selectedLocation.lng.toFixed(5)}`
-                : "Nhấn vào bản đồ để chọn vị trí."}
-            </p>
-          </section>
-        )}  
+
         {showForm && <CreatePostForm onAddPost={handleAddPost} sending={sending} />}
         {sending && <p role="status">Đang gửi bài viết...</p>}
         {sendError && <p role="alert">{sendError}</p>}
@@ -225,7 +212,23 @@ function App() {
           />
         )}
       </main>
-      <Footer />
+      <Footer>
+          <button type="button" onClick={() => setShowMap((v) => !v)}>
+            {showMap ? "Ẩn bản đồ" : "Hiện bản đồ"}
+          </button>
+
+          {showMap && (
+            <section className="map-panel">
+              <h2>Bản đồ cộng đồng</h2>
+              <MapView onLocationChange={setSelectedLocation} />
+              <p>
+                {selectedLocation
+                  ? `Đã chọn: ${selectedLocation.lat.toFixed(5)}, ${selectedLocation.lng.toFixed(5)}`
+                  : "Nhấn vào bản đồ để chọn vị trí."}
+              </p>
+            </section>
+          )}
+        </Footer>
     </>
   );
 }

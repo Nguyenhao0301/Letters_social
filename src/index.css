@@ -540,3 +540,26 @@ body.dark .map-panel {
     height: 280px;
   }
 }
+
+.footer .map-panel {
+  max-width: 720px;
+  margin: 16px auto;
+  color: var(--ink, #172b63);
+}
+
+body.dark .footer .map-panel {
+  color: #e2e8f0;
+}
+
+.footer .map-container {
+  text-align: left;
+}
+
+.footer .map-container button {
+  background: transparent;
+}
+
+.footer .map-container input {
+  width: 100%;
+  border-radius: 4px;
+}

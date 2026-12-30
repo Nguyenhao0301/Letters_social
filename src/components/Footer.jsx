@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-function Footer() {
+function Footer({ children }) {
   const feedbackRef = useRef(null);
   const [notice, setNotice] = useState("");
 
@@ -19,6 +19,7 @@ function Footer() {
 
   return (
     <footer className="footer">
+      <h3>Nguyễn Phạm Phúc Hảo</h3>
       <h3>Gửi một lá thư góp ý</h3>
       <p>Bạn muốn lớp mình có thêm điều gì?</p>
 
@@ -32,6 +33,7 @@ function Footer() {
         <button type="submit">Gửi góp ý</button>
       </form>
       {notice && <p role="status">{notice}</p>}
+      { children }
 
       <button type="button" className="to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
         ↑ Lên đầu trang
