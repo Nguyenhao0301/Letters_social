@@ -10,21 +10,13 @@ function sanitizeText(rawText) {
     .trim();                     // Xóa khoảng trắng dư ở đầu và cuối
 }
 
+import { load, resizeImage } from "../utils/storage";
+
 const DRAFT_KEY = "letters-social-draft";
 
-// Thu nhỏ ảnh để lưu vừa localStorage
-async function resizeImage(file) {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 800 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = bitmap.width * scale;
-  canvas.height = bitmap.height * scale;
-  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.7);
-}
-
 function CreatePostForm({ onAddPost, sending, location }) {
-  const [author, setAuthor] = useState("");
+  const [author, setAuthor] = useState(() => load("letters-social-profile", {}).name || "");
+  const [pollText, setPollText] = useState("");
   const [topic, setTopic] = useState("Học tập");
   const [content, setContent] = useState(() => localStorage.getItem(DRAFT_KEY) || "");
   const [attach, setAttach] = useState(false);
@@ -76,6 +68,10 @@ function CreatePostForm({ onAddPost, sending, location }) {
 
     // Bước 2: Xác thực dữ liệu sạch
     const validationErrors = validateForm(cleanAuthor, cleanContent);
+    const choices = pollText.split("\n").map((line) => sanitizeText(line)).filter(Boolean);
+    if (pollText.trim() && (choices.length < 2 || choices.length > 4)) {
+      validationErrors.poll = "Bình chọn cần từ 2 đến 4 lựa chọn, mỗi dòng một lựa chọn.";
+    }
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
@@ -88,6 +84,7 @@ function CreatePostForm({ onAddPost, sending, location }) {
       content: cleanContent,
       location: attach ? location : null,
       image,
+      poll: choices.length ? { voted: null, options: choices.map((text) => ({ text, votes: 0 })) } : null,
     });
     if (!ok) return; // gửi lỗi thì giữ nguyên nội dung
 
@@ -95,6 +92,7 @@ function CreatePostForm({ onAddPost, sending, location }) {
     setAuthor("");
     setTopic("Học tập");
     setAttach(false);
+    setPollText("");
     setImage("");
     if (fileRef.current) fileRef.current.value = "";
     setContent("");
@@ -157,6 +155,12 @@ function CreatePostForm({ onAddPost, sending, location }) {
           <input id="image" type="file" accept="image/*" ref={fileRef} onChange={handleImage} />
           {image && <img className="post-image" src={image} alt="Xem trước" />}
           {errors.image && <small className="error-text">{errors.image}</small>}
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="poll">Bình chọn (không bắt buộc, mỗi dòng một lựa chọn)</label>
+          <textarea id="poll" rows="3" value={pollText} onChange={(e) => setPollText(e.target.value)} />
+          {errors.poll && <small className="error-text">{errors.poll}</small>}
         </div>
 
         {location ? (

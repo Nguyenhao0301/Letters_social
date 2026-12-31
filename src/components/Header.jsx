@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import logo from "../assets/images/letters_logo.webp";
 
 function Header() {
   const [dark, setDark] = useState(() => localStorage.getItem("theme") === "dark");
@@ -17,7 +18,7 @@ function Header() {
   return (
     <header className="header">
       <div className="header-inner">
-        <div className="logo">✉️</div>
+        <div className="logo"><img src={logo} alt="Logo" /></div>
         <div className="brand">
           <h1>Letters Social Mini</h1>
           <p>Bảng tin lớp Ứng dụng Web · {today}</p>

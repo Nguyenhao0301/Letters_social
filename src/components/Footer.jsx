@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { FaGithub } from "react-icons/fa";
 
 function Footer({ children }) {
   const feedbackRef = useRef(null);
@@ -37,6 +38,15 @@ function Footer({ children }) {
         <button type="button" className="to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
           ↑ Lên đầu trang
         </button>
+        <a
+          className="github-link"
+          href="https://github.com/nguyenhao0301/Letters_social"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <FaGithub size={20} aria-hidden="true" /> Dự án của Tôi
+        </a>
+        
       </div>
     </footer>
   );

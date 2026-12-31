@@ -3,6 +3,9 @@ import Header from "./components/Header";
 import CreatePostForm from "./components/CreatePostForm";
 import NewsFeed from "./components/NewsFeed";
 import { LeftNav, RightPanel } from "./components/Sidebars";
+import Profile from "./components/Profile";
+import { load, save } from "./utils/storage";
+import "./components/extras.css";
 import MapView from "./components/MapView";
 import Footer from "./components/Footer";
 import { initialPosts } from "./data/posts";
@@ -37,6 +40,13 @@ function App() {
   const [reloading, setReloading] = useState(false);
   const [nav, setNav] = useState("feed");
   const [pageSize, setPageSize] = useState(5);
+  const [folders, setFolders] = useState(() => load("letters-social-folders", ["Học tập", "Đọc sau"]));
+  const [folder, setFolder] = useState("");
+  const [newFolder, setNewFolder] = useState("");
+
+  useEffect(() => {
+    save("letters-social-folders", folders);
+  }, [folders]);
   const [notes, setNotes] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("letters-social-notes")) || [];
@@ -52,7 +62,7 @@ function App() {
   const query = keyword.trim().toLowerCase();
   const filteredPosts = posts.filter(
     (post) =>
-      (view === "all" || (view === "mine" ? post.mine : post.saved)) &&
+      (view === "all" || (view === "mine" ? post.mine : post.saved && (!folder || post.folder === folder))) &&
       (selectedTopic === "Tất cả" || post.topic === selectedTopic) &&
       (!likedOnly || post.liked) &&
       `${post.author} ${post.content}`.toLowerCase().includes(query)
@@ -122,6 +132,7 @@ function App() {
       mine: true,
       location: data.location,
       image: data.image,
+      poll: data.poll,
     };
     setPosts((prev) => [newPost, ...prev]);
     notify("Bạn đã đăng một bài viết mới.");
@@ -143,6 +154,7 @@ function App() {
 
   function selectNav(id) {
     setNav(id);
+    setFolder("");
     if (id === "notifications") {
       setNotes((list) => list.map((n) => ({ ...n, read: true })));
       return;
@@ -220,16 +232,34 @@ function App() {
     }
   }
 
-  function handleSave(id) {
-    setPosts((current) => current.map((post) => (post.id === id ? { ...post, saved: !post.saved } : post)));
+  function updatePost(id, changes) {
+    setPosts((current) => current.map((post) => (post.id === id ? { ...post, ...changes } : post)));
   }
 
-  function handleDeleteComment(postId, commentId) {
-    setPosts((current) =>
-      current.map((post) =>
-        post.id === postId ? { ...post, comments: post.comments.filter((c) => c.id !== commentId) } : post
-      )
-    );
+  function handleVote(post, index) {
+    const voted = post.poll.voted === index ? null : index;
+    const options = post.poll.options.map((o, i) => ({
+      ...o,
+      votes: o.votes + (i === voted ? 1 : 0) - (i === post.poll.voted ? 1 : 0),
+    }));
+    updatePost(post.id, { poll: { options, voted } });
+  }
+
+  function addFolder(e) {
+    e.preventDefault();
+    const name = newFolder.trim();
+    if (name && !folders.includes(name)) setFolders([...folders, name]);
+    setNewFolder("");
+  }
+
+  function removeFolder() {
+    setFolders(folders.filter((f) => f !== folder));
+    setPosts((current) => current.map((post) => (post.folder === folder ? { ...post, folder: "" } : post)));
+    setFolder("");
+  }
+
+  function handleSave(id) {
+    setPosts((current) => current.map((post) => (post.id === id ? { ...post, saved: !post.saved } : post)));
   }
 
   return (
@@ -288,6 +318,22 @@ function App() {
           </section>
         )}
 
+        {nav === "profile" && <Profile />}
+        {view === "saved" && (
+          <div className="folders">
+            {["", ...folders].map((f) => (
+              <button type="button" key={f} className={folder === f ? "" : "secondary"} onClick={() => setFolder(f)}>
+                {f || "Tất cả bài đã lưu"}
+              </button>
+            ))}
+            {folder && <button type="button" className="danger" onClick={removeFolder}>Xóa thư mục</button>}
+            <form onSubmit={addFolder}>
+              <input aria-label="Tên thư mục mới" placeholder="Thư mục mới" maxLength={30} value={newFolder} onChange={(e) => setNewFolder(e.target.value)} />
+              <button type="submit">Thêm</button>
+            </form>
+          </div>
+        )}
+
         <div className="filters">
           <input
             type="search"
@@ -331,7 +377,9 @@ function App() {
             isMineView={view === "mine"}
             isSavedView={view === "saved"}
             onSave={handleSave}
-            onDeleteComment={handleDeleteComment}
+            folders={folders}
+            onUpdate={updatePost}
+            onVote={handleVote}
             onReact={handleReact}
             onTag={searchTag}
             onLike={handleLike}

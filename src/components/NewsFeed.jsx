@@ -1,6 +1,6 @@
 import PostCard from "./PostCard";
 
-function NewsFeed({ posts, isFiltering, isMineView, onLike, onDelete, onComment, onEdit, isSavedView, onSave, onDeleteComment, onReact, onTag }) {
+function NewsFeed({ posts, isFiltering, isMineView, onLike, onDelete, onComment, onEdit, isSavedView, onSave, folders, onUpdate, onVote, onReact, onTag }) {
   if (posts.length === 0) {
     return (
       <p className="empty-feed">
@@ -19,7 +19,7 @@ function NewsFeed({ posts, isFiltering, isMineView, onLike, onDelete, onComment,
     <section className="feed">
       <h2>Bảng tin</h2>
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} onLike={onLike} onDelete={onDelete} onComment={onComment} onEdit={onEdit} onSave={onSave} onDeleteComment={onDeleteComment} onReact={onReact} onTag={onTag} />
+        <PostCard key={post.id} post={post} onLike={onLike} onDelete={onDelete} onComment={onComment} onEdit={onEdit} onSave={onSave} folders={folders} onUpdate={onUpdate} onVote={onVote} onReact={onReact} onTag={onTag} />
       ))}
     </section>
   );

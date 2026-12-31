@@ -1,14 +1,15 @@
 import { useState } from "react";
+import Comments from "./Comments";
+import Poll from "./Poll";
 
 const REACTIONS = { "👍": "Thích", "❤️": "Yêu thích", "😂": "Haha", "😮": "Wow", "😢": "Buồn" };
 
-function PostCard({ post, onLike, onDelete, onComment, onEdit, onSave, onDeleteComment, onReact, onTag }) {
+function PostCard({ post, onLike, onDelete, onComment, onEdit, onSave, folders, onUpdate, onVote, onReact, onTag }) {
   const [picking, setPicking] = useState(false);
   const [copied, setCopied] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [showComments, setShowComments] = useState(false);
-  const [text, setText] = useState("");
   const comments = post.comments || [];
   const [draft, setDraft] = useState(null); // null = không ở chế độ sửa
 
@@ -28,13 +29,6 @@ function PostCard({ post, onLike, onDelete, onComment, onEdit, onSave, onDeleteC
       setCopied("Không chép được");
     }
     setTimeout(() => setCopied(""), 2000);
-  }
-
-  function handleSubmit(e) {
-    e.preventDefault();
-    if (!text.trim()) return;
-    onComment(post.id, text.trim());
-    setText("");
   }
 
   return (
@@ -70,6 +64,8 @@ function PostCard({ post, onLike, onDelete, onComment, onEdit, onSave, onDeleteC
       )}
 
       {post.image && <img className="post-image" src={post.image} alt={`Ảnh của ${post.author}`} />}
+
+      {post.poll && <Poll poll={post.poll} onVote={(i) => onVote(post, i)} />}
 
       {post.location && (
         <a
@@ -112,6 +108,13 @@ function PostCard({ post, onLike, onDelete, onComment, onEdit, onSave, onDeleteC
           {post.saved ? "🔖 Đã lưu" : "Lưu bài"}
         </button>
 
+        {post.saved && (
+          <select aria-label="Thư mục lưu" value={post.folder || ""} onChange={(e) => onUpdate(post.id, { folder: e.target.value })}>
+            <option value="">Chưa phân loại</option>
+            {folders.map((f) => <option key={f}>{f}</option>)}
+          </select>
+        )}
+
         <button type="button" className="secondary" onClick={copyPost}>
           {copied || "Sao chép"}
         </button>
@@ -139,25 +142,11 @@ function PostCard({ post, onLike, onDelete, onComment, onEdit, onSave, onDeleteC
       </div>
 
       {showComments && (
-        <div className="comments">
-          {comments.length === 0 && <p>Chưa có bình luận nào.</p>}
-          {comments.map((comment) => (
-            <p key={comment.id} className="comment">
-              {comment.text}
-              <button type="button" className="link" aria-label="Xóa bình luận" onClick={() => onDeleteComment(post.id, comment.id)}>✕</button>
-            </p>
-          ))}
-          <form onSubmit={handleSubmit}>
-            <input
-              aria-label="Nội dung bình luận"
-              placeholder="Viết bình luận..."
-              maxLength={200}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
-            <button type="submit" disabled={!text.trim()}>Gửi</button>
-          </form>
-        </div>
+        <Comments
+          comments={comments}
+          onAdd={(text) => onComment(post.id, text)}
+          onUpdate={(next) => onUpdate(post.id, { comments: next })}
+        />
       )}
     </article>
   );
