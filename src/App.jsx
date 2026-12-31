@@ -6,6 +6,7 @@ import { LeftNav, RightPanel } from "./components/Sidebars";
 import Profile from "./components/Profile";
 import { load, save } from "./utils/storage";
 import "./components/extras.css";
+import Stories from "./components/Stories";
 import MapView from "./components/MapView";
 import Footer from "./components/Footer";
 import { initialPosts } from "./data/posts";
@@ -62,6 +63,7 @@ function App() {
   const query = keyword.trim().toLowerCase();
   const filteredPosts = posts.filter(
     (post) =>
+      !post.hidden &&
       (view === "all" || (view === "mine" ? post.mine : post.saved && (!folder || post.folder === folder))) &&
       (selectedTopic === "Tất cả" || post.topic === selectedTopic) &&
       (!likedOnly || post.liked) &&
@@ -85,7 +87,7 @@ function App() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
     } catch {
-      console.warn("Không lưu được bài viết");
+      window.alert("Bộ nhớ trình duyệt đã đầy nên thay đổi mới chưa được lưu. Hãy xóa bớt bài có ảnh.");
     }
   }, [posts]);
 
@@ -131,7 +133,7 @@ function App() {
       liked: false,
       mine: true,
       location: data.location,
-      image: data.image,
+      images: data.images,
       poll: data.poll,
     };
     setPosts((prev) => [newPost, ...prev]);
@@ -290,6 +292,8 @@ function App() {
         {loading && <p role="status">Đang tải bài viết từ API...</p>}
         {error && <p role="alert">{error}. Đang dùng dữ liệu có sẵn.</p>}
 
+        {nav === "feed" && <Stories />}
+
         <div className="stats">
           <span><strong>{posts.length}</strong> bài viết</span>
           <span><strong>{totalLikes}</strong> lượt thích</span>
@@ -315,6 +319,14 @@ function App() {
               </select>
             </label>{" "}
             <button type="button" className="secondary" onClick={() => setNotes([])}>Xóa thông báo</button>
+            <h3>Bài đã ẩn hoặc báo cáo</h3>
+            {!posts.some((p) => p.hidden) && <p>Chưa có bài nào.</p>}
+            {posts.filter((p) => p.hidden).map((p) => (
+              <p key={p.id}>
+                {p.author}: {p.content.slice(0, 50)} {p.report && <em>(Báo cáo: {p.report}) </em>}
+                <button type="button" className="link" onClick={() => updatePost(p.id, { hidden: false, report: "" })}>Hiện lại</button>
+              </p>
+            ))}
           </section>
         )}
 

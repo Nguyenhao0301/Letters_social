@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 const MAX_CONTENT_LENGTH = 250;
 
@@ -20,16 +20,16 @@ function CreatePostForm({ onAddPost, sending, location }) {
   const [topic, setTopic] = useState("Học tập");
   const [content, setContent] = useState(() => localStorage.getItem(DRAFT_KEY) || "");
   const [attach, setAttach] = useState(false);
-  const [image, setImage] = useState("");
-  const fileRef = useRef(null);
-
+  const [images, setImages] = useState([]);
+  
   async function handleImage(e) {
-    const file = e.target.files[0];
+    const files = [...e.target.files];
+    e.target.value = "";
     try {
-      setImage(file ? await resizeImage(file) : "");
-      setErrors((prev) => ({ ...prev, image: "" }));
+      const added = await Promise.all(files.slice(0, 4 - images.length).map(resizeImage));
+      setImages((current) => [...current, ...added].slice(0, 4));
+      setErrors((prev) => ({ ...prev, image: images.length + files.length > 4 ? "Chỉ đăng được tối đa 4 ảnh." : "" }));
     } catch {
-      setImage("");
       setErrors((prev) => ({ ...prev, image: "Không đọc được ảnh này." }));
     }
   }
@@ -83,7 +83,7 @@ function CreatePostForm({ onAddPost, sending, location }) {
       topic,
       content: cleanContent,
       location: attach ? location : null,
-      image,
+      images,
       poll: choices.length ? { voted: null, options: choices.map((text) => ({ text, votes: 0 })) } : null,
     });
     if (!ok) return; // gửi lỗi thì giữ nguyên nội dung
@@ -93,8 +93,7 @@ function CreatePostForm({ onAddPost, sending, location }) {
     setTopic("Học tập");
     setAttach(false);
     setPollText("");
-    setImage("");
-    if (fileRef.current) fileRef.current.value = "";
+    setImages([]);
     setContent("");
     setErrors({});
   }
@@ -151,9 +150,16 @@ function CreatePostForm({ onAddPost, sending, location }) {
         </div>
 
         <div className="form-group">
-          <label htmlFor="image">Ảnh đính kèm (không bắt buộc)</label>
-          <input id="image" type="file" accept="image/*" ref={fileRef} onChange={handleImage} />
-          {image && <img className="post-image" src={image} alt="Xem trước" />}
+          <label htmlFor="image">Ảnh đính kèm (tối đa 4)</label>
+          <input id="image" type="file" accept="image/*" multiple onChange={handleImage} />
+          <div className="thumbs">
+            {images.map((src, i) => (
+              <div key={i}>
+                <img src={src} alt={`Xem trước ${i + 1}`} />
+                <button type="button" className="link" onClick={() => setImages(images.filter((_, j) => j !== i))}>Bỏ ảnh</button>
+              </div>
+            ))}
+          </div>
           {errors.image && <small className="error-text">{errors.image}</small>}
         </div>
 

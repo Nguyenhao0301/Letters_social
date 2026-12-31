@@ -6,6 +6,7 @@ const REACTIONS = { "👍": "Thích", "❤️": "Yêu thích", "😂": "Haha", "
 
 function PostCard({ post, onLike, onDelete, onComment, onEdit, onSave, folders, onUpdate, onVote, onReact, onTag }) {
   const [picking, setPicking] = useState(false);
+  const images = post.images || (post.image ? [post.image] : []);
   const [copied, setCopied] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -63,7 +64,11 @@ function PostCard({ post, onLike, onDelete, onComment, onEdit, onSave, folders, 
       </p>
       )}
 
-      {post.image && <img className="post-image" src={post.image} alt={`Ảnh của ${post.author}`} />}
+      {images.length > 0 && (
+        <div className="images">
+          {images.map((src, i) => <img key={i} src={src} alt={`Ảnh ${i + 1} của ${post.author}`} />)}
+        </div>
+      )}
 
       {post.poll && <Poll poll={post.poll} onVote={(i) => onVote(post, i)} />}
 
@@ -123,6 +128,18 @@ function PostCard({ post, onLike, onDelete, onComment, onEdit, onSave, folders, 
           <button type="button" className="secondary" onClick={() => setDraft(post.content)}>
             ✏️ Sửa
           </button>
+        )}
+
+        {!post.mine && (
+          <>
+            <button type="button" className="secondary" onClick={() => onUpdate(post.id, { hidden: true })}>Ẩn</button>
+            <select aria-label="Báo cáo bài viết" value="" onChange={(e) => onUpdate(post.id, { hidden: true, report: e.target.value })}>
+              <option value="" disabled>🚩 Báo cáo</option>
+              <option>Spam</option>
+              <option>Nội dung không phù hợp</option>
+              <option>Quấy rối</option>
+            </select>
+          </>
         )}
 
         {confirming ? (
