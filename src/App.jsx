@@ -43,6 +43,7 @@ function App() {
   const [pageSize, setPageSize] = useState(5);
   const [folders, setFolders] = useState(() => load("letters-social-folders", ["Học tập", "Đọc sau"]));
   const [folder, setFolder] = useState("");
+  const [solvedFilter, setSolvedFilter] = useState("");
   const [newFolder, setNewFolder] = useState("");
 
   useEffect(() => {
@@ -64,6 +65,7 @@ function App() {
   const filteredPosts = posts.filter(
     (post) =>
       !post.hidden &&
+      (!solvedFilter || (post.topic === "Hỏi đáp" && !!post.solved === (solvedFilter === "solved"))) &&
       (view === "all" || (view === "mine" ? post.mine : post.saved && (!folder || post.folder === folder))) &&
       (selectedTopic === "Tất cả" || post.topic === selectedTopic) &&
       (!likedOnly || post.liked) &&
@@ -75,9 +77,10 @@ function App() {
       : sortBy === "comments"
       ? [...filteredPosts].sort((a, b) => (b.comments?.length || 0) - (a.comments?.length || 0))
       : filteredPosts;
+  const orderedPosts = [...visiblePosts].sort((a, b) => !!b.pinned - !!a.pinned);
   const totalLikes = posts.reduce((sum, p) => sum + p.likes, 0);
   const totalComments = posts.reduce((sum, p) => sum + (p.comments?.length || 0), 0);
-  const isFiltering = selectedTopic !== "Tất cả" || likedOnly || query !== "";
+  const isFiltering = selectedTopic !== "Tất cả" || likedOnly || solvedFilter !== "" || query !== "";
 
   useEffect(() => {
     document.title = `Letters Social - ${posts.length} bài viết`;
@@ -116,6 +119,7 @@ function App() {
     setSelectedTopic("Tất cả");
     setLikedOnly(false);
     setKeyword("");
+    setSolvedFilter("");
   }
 
   async function handleAddPost(data) {
@@ -134,6 +138,8 @@ function App() {
       mine: true,
       location: data.location,
       images: data.images,
+      code: data.code,
+      paper: data.paper,
       poll: data.poll,
     };
     setPosts((prev) => [newPost, ...prev]);
@@ -367,6 +373,11 @@ function App() {
             <option value="likes">Nhiều lượt thích</option>
             <option value="comments">Nhiều bình luận</option>
           </select>
+          <select aria-label="Trạng thái hỏi đáp" value={solvedFilter} onChange={(e) => setSolvedFilter(e.target.value)}>
+            <option value="">Mọi trạng thái</option>
+            <option value="solved">Đã giải đáp</option>
+            <option value="open">Chưa giải đáp</option>
+          </select>
           <label>
             <input type="checkbox" checked={likedOnly} onChange={(e) => setLikedOnly(e.target.checked)} />
             Chỉ xem bài đã thích
@@ -384,7 +395,7 @@ function App() {
 
         {showFeed && (
           <NewsFeed
-            posts={visiblePosts.slice(0, limit)}
+            posts={orderedPosts.slice(0, limit)}
             isFiltering={isFiltering}
             isMineView={view === "mine"}
             isSavedView={view === "saved"}

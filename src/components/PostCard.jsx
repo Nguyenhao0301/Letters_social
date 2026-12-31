@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Comments from "./Comments";
 import Poll from "./Poll";
+import CodeBlock from "./CodeBlock";
 
 const REACTIONS = { "👍": "Thích", "❤️": "Yêu thích", "😂": "Haha", "😮": "Wow", "😢": "Buồn" };
 
@@ -33,7 +34,9 @@ function PostCard({ post, onLike, onDelete, onComment, onEdit, onSave, folders, 
   }
 
   return (
-    <article className="post-card">
+    <article className={`post-card ${post.paper ? `paper-${post.paper}` : ""}`}>
+      {post.pinned && <span className="pinned">📌 Đã ghim</span>}
+      {post.solved && post.topic === "Hỏi đáp" && <span className="solved">✅ Đã giải đáp</span>}
       <div className="post-meta">
         <div className="author">
           <span className="avatar">{initial}</span>
@@ -63,6 +66,8 @@ function PostCard({ post, onLike, onDelete, onComment, onEdit, onSave, folders, 
         )}
       </p>
       )}
+
+      {post.code && <CodeBlock code={post.code} />}
 
       {images.length > 0 && (
         <div className="images">
@@ -118,6 +123,16 @@ function PostCard({ post, onLike, onDelete, onComment, onEdit, onSave, folders, 
             <option value="">Chưa phân loại</option>
             {folders.map((f) => <option key={f}>{f}</option>)}
           </select>
+        )}
+
+        <button type="button" className="secondary" onClick={() => onUpdate(post.id, { pinned: !post.pinned })}>
+          {post.pinned ? "Bỏ ghim" : "📌 Ghim"}
+        </button>
+
+        {post.mine && post.topic === "Hỏi đáp" && (
+          <button type="button" className="secondary" onClick={() => onUpdate(post.id, { solved: !post.solved })}>
+            {post.solved ? "Mở lại câu hỏi" : "✅ Đã giải đáp"}
+          </button>
         )}
 
         <button type="button" className="secondary" onClick={copyPost}>

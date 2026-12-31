@@ -21,6 +21,8 @@ function CreatePostForm({ onAddPost, sending, location }) {
   const [content, setContent] = useState(() => localStorage.getItem(DRAFT_KEY) || "");
   const [attach, setAttach] = useState(false);
   const [images, setImages] = useState([]);
+  const [code, setCode] = useState("");
+  const [paper, setPaper] = useState("");
   
   async function handleImage(e) {
     const files = [...e.target.files];
@@ -84,6 +86,8 @@ function CreatePostForm({ onAddPost, sending, location }) {
       content: cleanContent,
       location: attach ? location : null,
       images,
+      code: code.trim() ? code : "",
+      paper,
       poll: choices.length ? { voted: null, options: choices.map((text) => ({ text, votes: 0 })) } : null,
     });
     if (!ok) return; // gửi lỗi thì giữ nguyên nội dung
@@ -94,6 +98,8 @@ function CreatePostForm({ onAddPost, sending, location }) {
     setAttach(false);
     setPollText("");
     setImages([]);
+    setCode("");
+    setPaper("");
     setContent("");
     setErrors({});
   }
@@ -167,6 +173,21 @@ function CreatePostForm({ onAddPost, sending, location }) {
           <label htmlFor="poll">Bình chọn (không bắt buộc, mỗi dòng một lựa chọn)</label>
           <textarea id="poll" rows="3" value={pollText} onChange={(e) => setPollText(e.target.value)} />
           {errors.poll && <small className="error-text">{errors.poll}</small>}
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="code">Đoạn mã (không bắt buộc)</label>
+          <textarea id="code" rows="4" maxLength={2000} spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="paper">Mẫu giấy viết thư</label>
+          <select id="paper" value={paper} onChange={(e) => setPaper(e.target.value)}>
+            <option value="">Giấy trắng</option>
+            <option value="lined">Giấy kẻ dòng</option>
+            <option value="kraft">Giấy kraft</option>
+            <option value="airmail">Viền thư máy bay</option>
+          </select>
         </div>
 
         {location ? (
